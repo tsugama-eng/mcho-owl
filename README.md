@@ -65,18 +65,19 @@ To enable the **kallisto** engine or explore its standalone WebAssembly implemen
 
 ## 🚀 Quick Start & Local Hosting
 
-Because MCHO-OWL uses Web Workers and WebAssembly, **it must be served over HTTP/HTTPS** (opening `index.html` directly via `file://` will be blocked by browser CORS and Worker security policies).
+Because MCHO-OWL uses Web Workers and multi-threaded WebAssembly (`SharedArrayBuffer`), **it must be served over HTTP/HTTPS with `Cross-Origin-Opener-Policy` (COOP) and `Cross-Origin-Embedder-Policy` (COEP) headers enabled**. Opening `index.html` directly via `file://` or using a standard static server without these headers will block Wasm thread execution.
+
+A lightweight, zero-dependency Python server (`server.py`) with the required COOP/COEP headers pre-configured is included in this repository:
 
 ```bash
 # Clone the repository
-git clone https://github.com<your-username>/mcho-owl.git
+git clone https://github.com/tsugama-eng/mcho-owl.git
 cd mcho-owl
 
-# Start a simple local HTTP server (Python 3 or Node.js)
-python3 -m http.server 8080
-# OR: npx serve .
+# Start the COOP/COEP-enabled local server on port 8000
+python3 server.py
 ```
-Open `http://localhost:8080` in any modern browser (Chrome, Edge, Firefox, Safari).
+Once running, open **`http://localhost:8000`** in any modern browser (Chrome, Edge, Firefox, Safari).
 
 ### Directory Structure
 Ensure all required files are located in the root directory:
@@ -89,7 +90,8 @@ mcho-owl/
 ├── chomvc-owl.js
 ├── chomvc-owl.wasm
 ├── chomvc-owl.cpp
-└── library.js
+├── library.js
+└── server.py
 ```
 
 ---
