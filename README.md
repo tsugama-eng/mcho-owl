@@ -22,6 +22,7 @@ It also features a split-screen UI designed for side-by-side comparison with **k
 ---
 
 <div id="-kallisto-wasm-integration">
+  
 ## 🔗 Kallisto Wasm Integration
 
 The right-hand **kallisto** panel in the UI relies on a dedicated WebAssembly worker wrapper to execute `kallisto` in the browser. 
