@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- 2つ目のファイルにあったセキュリティポリシーを統合 -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline';">
+    <title>MCHO-OWL: Mapping with Character-level Hash Orchestration On the Web (Lite)</title>
+    <style>
+        /* 全体ベーススタイルの統一 */
+        body { font-family: sans-serif; margin: 20px; background: #f4f6f9; color: #333; }
+        .main-wrapper { max-width: 1400px; margin: 0 auto; }
+        
+        /* 左右2カラムのグリッド配置 */
+        .two-column-grid { display: flex; gap: 30px; margin-top: 20px; }
+        .engine-panel { flex: 1; background: white; padding: 15px 30px 30px 30px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); min-width: 0; }
+        
+        /* タイトル・共通フォーム要素のスタイル */
+        h1 { border-bottom: 2px solid #0056b3; padding-bottom: 10px; color: #0056b3; font-size: 24px; margin-top: 0; }
+        h2 { font-size: 18px; color: #0056b3; margin-top: 20px; border-bottom: 1px dashed #ccc; padding-bottom: 5px; }
+        h3 { font-size: 16px; margin: 15px 0 5px 0; }
+        
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 14px; }
+        .inline-label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-weight: bold; }
+        
+        input[type="file"], input[type="number"], select { width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
+        input[type="radio"], input[type="checkbox"] { margin: 0; }
+        
+        /* ラジオボタンやチェックボックスのグループ表示 */
+        .mode-grid { display: flex; gap: 20px; background: #e9ecef; padding: 10px; border-radius: 4px; margin-bottom: 15px; }
+        .mode-option { display: inline-flex; align-items: center; gap: 5px; font-size: 14px; cursor: pointer; font-weight: normal; }
+        
+        /* ボタン類の共通スタイル */
+        button { width: 100%; padding: 12px; font-size: 15px; border: none; border-radius: 4px; cursor: pointer; transition: background 0.2s; font-weight: bold; }
+        button:disabled { background: #cccccc !important; color: #333333 !important; cursor: not-allowed; }
+        
+        .btn-primary { background: #0056b3; color: white; }
+        .btn-primary:hover { background: #004085; }
+        .btn-secondary { background: #6c757d; color: white; }
+        .btn-secondary:hover { background: #5a6268; }
+        .btn-danger { background: #dc3545; color: white; }
+        .btn-danger:hover { background: #bd2130; }
+        .btn-warning { background: #ffc107; color: #212529; }
+        .btn-warning:hover { background: #e0a800; }
+        
+        /* ログ・コンソールボックスの統一 */
+        .console-box { margin-top: 15px; background: #1e1e1e; color: #00ff00; padding: 15px; font-family: monospace; border-radius: 4px; height: 250px; overflow-y: auto; white-space: pre-wrap; font-size: 13px; }
+        .result-box { margin-top: 10px; background: #f8f9fa; border: 1px solid #ddd; padding: 15px; border-radius: 4px; max-height: 300px; overflow-y: auto; }
+        pre { margin: 0; white-space: pre-wrap; font-size: 13px; }
+        
+        /* インフォメーション・ノート */
+        .small-note { font-size: 12px; color: #666; margin-top: 5px; display: block; }
+        .field-help { font-size: 11px; color: #666; display: block; margin-top: 3px; font-weight: normal; }
+        .callout-warning { background: #fff3cd; padding: 12px; border: 1px solid #ffeeba; border-radius: 4px; text-align: center; color: #856404; font-size: 14px; font-weight: bold; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+
+<!-- 💡 追加：両者共通のトップヘッダータイトル -->
+<header style="max-width: 1400px; margin: 0 auto 20px auto; background: white; padding: 20px 30px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border-left: 6px solid #0056b3;">
+    <h1 style="margin: 0; font-size: 28px; color: #0056b3; border-bottom: none; padding-bottom: 0;">MCHO-OWL: Mapping with Character-level Hash Orchestration On the Web (Lite)</h1>
+    <!-- <p style="margin: 5px 0 0 0; color: #666; font-size: 14px; font-weight: 500;">Character-level Hash Orchestration Web Core & Integrated NGS Quantification Toolkits</p> -->
+</header>
+
+
+<div class="main-wrapper">
+
+    <div class="two-column-grid">
+        
+        <!-- ======================================================= -->
+        <!-- 左カラム: MCHO-OWL PANEL                                -->
+        <!-- ======================================================= -->
+        <div id="mcho-owl-panel" class="engine-panel">
+            <h1 style="margin-top: 0; padding-top: 0;">CHO-MVC Engine</h1>
+            
+            <div class="form-group">
+                <label for="fastaFileInput">1. Reference File (.chk index or .fasta / .fa / .fna)</label>
+                <input type="file" id="fastaFileInput" accept=".chk,.fasta,.fa,.fna">
+            </div>
+            
+            <div class="form-group">
+                <label for="fastqFileInput">2. Target FASTQ Files (Select multiple for single-end. For paired-end, select all R1 and R2 files together or in turns)</label>
+                <input type="file" id="fastqFileInput" accept=".fastq,.fq" multiple>
+                
+                <div id="fileListPreview" style="margin-top: 10px; max-height: 150px; overflow-y: auto; background: #ffffff; border: 1px solid #ccc; padding: 10px; border-radius: 4px; font-size: 13px; display: none;">
+                    <!-- JavaScript will dynamically add the file list and pairs here -->
+                </div>
+            </div>
+
+            <!-- 💡 変更：チェックボックス群を安全に美しく横並びにするフレックスコンテナ -->
+            <div style="display: flex; gap: 20px; flex-wrap: wrap; margin-top: 15px; margin-bottom: 15px; background: #ffffff; padding: 5px 0;">
+                
+                <!-- Paired-End Mode -->
+                <div class="form-group" style="margin-bottom: 0; display:none;">
+                    <label class="inline-label" style="cursor: pointer;">
+                        <input type="checkbox" id="pairEndCheckbox"> 
+                        <span>Paired-End Mode (-p)</span>
+                    </label>
+                </div>
+
+                <!-- Run Variant Calling -->
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="inline-label" style="cursor: pointer; font-weight: bold;">
+                        <input type="checkbox" id="variantCheckbox"> 
+                        <span>Run Variant Calling (-v)</span>
+                    </label>
+                </div>
+
+                <!-- Protein Mode (非表示設定をそのまま維持) -->
+                <div class="form-group" style="margin-bottom: 0; display: none;">
+                    <label class="inline-label" style="cursor: pointer; font-weight: bold;">
+                        <input type="checkbox" id="proteinCheckbox"> 
+                        <span>Protein Mode (-P)</span>
+                    </label>
+                </div>
+
+            </div>
+            
+            <div class="form-group" style="display: flex; gap: 20px; background: #e9ecef; padding: 15px; border-radius: 4px; margin-bottom: 15px;">
+                <div style="flex: 1;">
+                    <label for="kmerInput">k-mer Length (-k) [Default: Auto]</label>
+                    <input type="number" id="kmerInput" min="15" max="32" placeholder="DNA: 20 (auto-adjusted if index exists)">
+                </div>
+                <div style="flex: 1;">
+                    <label for="windowStepInput">Read Scan Step (-W)</label>
+                    <input type="number" id="windowStepInput" min="1" max="100" value="5">
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 15px; margin-top: 15px; margin-bottom: 15px;">
+                <button id="runBtn" class="btn-primary" style="flex: 2;" disabled>Please select files</button>
+                <button id="buildIndexBtn" class="btn-secondary" style="flex: 1;" disabled>🔨 Build Index</button>
+            </div>
+
+            <div id="indexDownloadContainer" style="display: none; margin-top: 10px; margin-bottom: 15px; background: #fff3cd; padding: 12px; border: 1px solid #ffeeba; border-radius: 4px; text-align: center;">
+                <div style="color: #856404; font-size: 14px; font-weight: bold; margin-bottom: 10px;">
+                    🎉 2-bit flat index is now ready in memory!
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <button id="downloadChkBtn" class="btn-warning" style="width: auto; padding: 6px 20px;">📥 Download .chk File</button>
+                </div>
+                <div style="font-size: 12px; color: #a04000; background: #fff; padding: 6px; border-radius: 4px; border: 1px dashed #ffc107;">
+                    ⚠️ <strong>Important</strong>: To clean up the Wasm shared memory after saving the index, <a href="javascript:void(0)" onclick="window.location.reload();" style="color: #0056b3; font-weight: bold; text-decoration: underline;">click here to reload the page</a> before starting the mapping process.
+                </div>
+            </div>
+
+            <h2>📊 Real-Time Log Monitor</h2>
+            <div id="outputConsole" class="console-box">⏳ Waiting for system initialization...</div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; gap: 10px;">
+                <h3 style="margin: 0;">💾 Final Expression Counts (TSV Matrix)</h3>
+                <div style="display: flex; gap: 10px;">
+                    <button id="downloadCountBtn" class="btn-secondary" style="width: auto; padding: 6px 15px; font-size: 13px;" disabled>📊 Save Count</button>
+                    <button id="downloadTpmBtn" class="btn-secondary" style="width: auto; padding: 6px 15px; font-size: 13px;" disabled>📈 Save TPM</button>
+                    <!-- 💡 Pinpoint Addition: Hidden VCF Download button -->
+                    <button id="downloadVcfBtn" class="btn-secondary" style="display: none; width: auto; padding: 6px 15px; font-size: 13px;">🧬 Save VCF</button>
+                </div>
+            </div>
+
+            <div class="result-box">
+                <pre id="resultFileContent">The merged TSV matrix will appear here after the analysis is finished.</pre>
+            </div>
+        </div>
+
+
+        <!-- ======================================================= -->
+        <!-- 右カラム: KALLISTO WEB PANEL                           -->
+        <!-- ======================================================= -->
+        <div id="kallisto-panel" class="engine-panel">
+            <h1 style="margin-top: 0; padding-top: 0;">Kallisto Engine</h1>
+            
+            <!-- 1. Status Strip (ステータス表示用領域を完全補完) -->
+            <div style="background: #e9ecef; padding: 10px; border-radius: 4px; margin-bottom: 15px; font-size: 13px; display: none; gap: 15px; justify-content: space-between;">
+                <div>Progress: <strong id="progressStatus">Not started</strong></div>
+                <div>Local data: <strong id="localDataStatus">No data</strong></div>
+            </div>
+            <!-- Wasmの準備完了を報告する最重要ステータス欄 -->
+            <div style="font-size: 12px; color: #555; margin-bottom: 15px; display: none" id="runtimeStatus">Checking Kallisto WebAssembly...</div>
+
+            <!-- Reference Mode & Selection -->
+            <div class="form-group">
+                <label>1. Select Reference Mode</label>
+                <div class="mode-grid">
+                    <label class="mode-option">
+                        <input type="radio" name="referenceMode" value="build" checked>
+                        <span>Build index from transcriptome FASTA</span>
+                    </label>
+                    <label class="mode-option">
+                        <input type="radio" name="referenceMode" value="existing">
+                        <span>Use existing kallisto index (.idx)</span>
+                    </label>
+                </div>
+            </div>
+
+            <div id="buildReferencePanel" class="form-group">
+                <label for="transcriptomeFile">Transcriptome FASTA / FASTA.gz</label>
+                <input id="transcriptomeFile" type="file" accept=".fa,.fasta,.fna,.ffn,.fa.gz,.fasta.gz,.fna.gz,.gz,text/plain,application/gzip">
+                <p id="transcriptomeMeta" class="small-note">No transcriptome selected.</p>
+            </div>
+
+            <div id="existingReferencePanel" class="form-group" style="display: none;">
+                <label for="indexFile">kallisto Index File (.idx)</label>
+                <input id="indexFile" type="file" accept=".idx,application/octet-stream">
+                <p id="indexMeta" class="small-note">No index selected.</p>
+            </div>
+
+            <!-- 💡 修正：欠落していた indexSection を復活させ、内部要素を完全配置 -->
+            <div id="indexSection" class="form-group">
+                <div style="display: flex; gap: 15px; background: #e9ecef; padding: 15px; border-radius: 4px; margin-bottom: 15px;">
+                    <div style="flex: 1;">
+                        <label for="kmerSize">k-mer size</label>
+                        <input id="kmerSize" type="number" min="1" max="31" step="2" value="31">
+                    </div>
+                    <div style="flex: 1;">
+                        <label for="indexThreads">Threads</label>
+                        <input id="indexThreads" type="number" min="1" max="8" step="1" value="1">
+                    </div>
+                    <div style="flex: 1; display: flex; align-items: flex-end; padding-bottom: 5px;">
+                        <label class="inline-label" style="font-weight: normal;"><input id="makeUnique" type="checkbox"> Unique Names</label>
+                    </div>
+                </div>
+                
+                <!-- コマンドプレビュー欄 -->
+                <pre id="indexCommandPreview" style="background: #e9ecef; padding: 8px; font-size: 12px; border-radius: 4px; white-space: pre-wrap; margin-bottom: 10px;"></pre>
+                
+                <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                    <button id="buildIndexButton" type="button" class="btn-secondary" style="flex: 2;" disabled>Build Index Locally</button>
+                    <button id="downloadIndexButton" type="button" class="btn-warning" style="flex: 1.5;" disabled>Download Index</button>
+                    <button id="cancelIndexButton" type="button" class="btn-danger" style="flex: 1;" disabled>Stop</button>
+                </div>
+
+                <!-- インデックス生成プログレスインジケータ -->
+                <div id="indexProgress" class="progress-block" hidden>
+                    <strong id="indexProgressLabel">Preparing index...</strong>
+                    <span id="indexElapsed" class="small-note">0 sec</span>
+                </div>
+                <pre id="indexLog" class="console-box" style="height: 150px;" hidden></pre>
+            </div>
+
+            <!-- RNA-seq Reads 一括選択UI -->
+            <div class="form-group">
+                <label for="kallistoFastqInput">2. Target FASTQ Files (Select multiple files to batch process)</label>
+                <input type="file" id="kallistoFastqInput" accept=".fastq,.fq,.fastq.gz,.fq.gz" multiple>
+                
+                <div id="kallistoFileListPreview" style="margin-top: 10px; max-height: 150px; overflow-y: auto; background: #ffffff; border: 1px solid #ccc; padding: 10px; border-radius: 4px; font-size: 13px; display: none;"></div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label class="inline-label"><input type="checkbox" id="kallistoPairEndCheckbox"> Paired-End Mode</label>
+            </div>
+
+            <!-- <h2>⚙️ Quantification Parameters</h2> -->
+            <!-- 💡 3列強制固定のグリッドレイアウトへ変更 -->
+            <div class="form-group" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; background: #e9ecef; padding: 12px; border-radius: 4px;">
+                <!-- 1列目 / 1行目 -->
+                <div>
+                    <label for="quantThreads">Threads</label>
+                    <input id="quantThreads" type="number" min="1" max="8" step="1" value="1">
+                </div>
+                <!-- 2列目 / 1行目 -->
+                <div>
+                    <label for="bootstrapSamples">Bootstrap</label>
+                    <input id="bootstrapSamples" type="number" min="0" max="10000" step="1" value="0">
+                </div>
+                <!-- 3列目 / 1行目 -->
+                <div>
+                    <label for="seed">Seed</label>
+                    <input id="seed" type="number" step="1" value="42">
+                </div>
+                <!-- 1列目 / 2行目 -->
+                <div>
+                    <label for="strandedness">Strandedness</label>
+                    <select id="strandedness">
+                        <option value="unstranded" selected>Unstranded</option>
+                        <option value="fr">FR</option>
+                        <option value="rf">RF</option>
+                    </select>
+                </div>
+                <!-- 2列目 / 2行目 (Single-end時のみ動的に出現) -->
+                <div id="fragmentLengthField" hidden>
+                    <label for="fragmentLength">Avg Length</label>
+                    <input id="fragmentLength" type="number" min="1" step="0.1" value="200">
+                </div>
+                <!-- 3列目 / 2行目 (Single-end時のみ動的に出現) -->
+                <div id="fragmentSdField" hidden>
+                    <label for="fragmentSd">SD</label>
+                    <input id="fragmentSd" type="number" min="0.1" step="0.1" value="20">
+                </div>
+                <!-- 1列目 / 3行目相当 (Single-end時に他を邪魔せず横に並ぶ配置) -->
+                <div id="singleOverhangField" style="display: flex; align-items: flex-end; padding-bottom: 5px;" hidden>
+                    <label class="inline-label" style="font-weight: normal;"><input id="singleOverhang" type="checkbox"> <span>Overhang</span></label>
+                </div>
+            </div>
+
+
+            <!-- コマンドプレビュー -->
+            <pre id="quantCommandPreview" style="background: #e9ecef; padding: 8px; font-size: 12px; border-radius: 4px; white-space: pre-wrap; margin-top: 10px; margin-bottom: 10px;"></pre>
+
+            <div id="preflightMessage" class="callout-warning" style="margin-top: 15px;">Select reference and reads to unlock.</div>
+            
+            <div style="display: flex; gap: 15px; margin-bottom: 15px;">
+                <button id="runQuantButton" type="button" class="btn-primary" style="flex: 3;" disabled>Run kallisto quant</button>
+                <button id="cancelQuantButton" type="button" class="btn-danger" style="flex: 1;" disabled>Stop</button>
+            </div>
+
+            <!-- 進行インジケータ（プログレスバー等） -->
+            <div id="quantProgress" class="progress-block" style="background: #e9ecef; padding: 10px; border-radius: 4px; margin-bottom: 10px;" hidden>
+                <strong id="quantProgressLabel">Preparing quantification...</strong>
+                <div style="font-size: 12px; margin: 5px 0;">
+                    <div id="overallProgress">Overall progress: 0 / 1</div>
+                    <div id="currentSample">Current sample: —</div>
+                </div>
+                <div style="background: #ccc; height: 8px; border-radius: 4px; overflow: hidden;">
+                    <div id="batchProgressBar" style="background: #0056b3; height: 100%; width: 0%;"></div>
+                </div>
+                <div id="batchStatusList" style="margin-top: 5px; font-size: 12px;"></div>
+                <span id="quantElapsed" class="small-note">0 sec</span>
+            </div>
+
+            <h2>📊 kallisto Log Monitor</h2>
+            <pre id="quantLog" class="console-box">⏳ Waiting for kallisto initialization...</pre>
+
+            <!-- ======================================================= -->
+            <!-- 📊 Kallisto 結果表示セクション          -->
+            <!-- ======================================================= -->
+            <div id="resultsSection" style="margin-top: 25px; border-top: 2px solid #6c757d; padding-top: 15px;" hidden>
+                
+                <!-- ヘッダーと一括ダウンロードボタンのエリア -->
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 15px; flex-wrap: wrap;">
+                    <h3 style="margin: 0; color: #0056b3; font-size: 16px;">💾 Final Expression Matrices</h3>
+                    <div id="matrixFiles" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <!-- JavaScriptにより、ここに「Save Count」「Save TPM」のようなシャープなボタンが動的に挿入されます -->
+                    </div>
+                </div>
+                
+                <!-- 📊 統計サマリーカードを綺麗に等幅横並びにするためのコンテナ -->
+                <div id="summaryCards" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 20px;">
+                    <!-- JavaScriptが strong と span の入ったdiv（カード）をここに挿入します -->
+                    <!-- スタイルは下の<style>ブロックで一括美化されます -->
+                </div>
+
+                <!-- 各サンプル個別の個別ダウンロードリンクエリア（すっきり配置） -->
+                <h4 style="font-size: 14px; margin: 15px 0 5px 0; color: #555;">📦 Individual Sample Files</h4>
+                <div id="sampleResults" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; max-height: 180px; overflow-y: auto; background: #ffffff; padding: 10px; border: 1px solid #ddd; border-radius: 4px;"></div>
+
+                <!-- 📈 abundance.tsv プレビューエリア（CHO-MVCのresult-boxとデザインを統一） -->
+                <h3 style="font-size: 14px; margin: 15px 0 5px 0;">📈 abundance.tsv Preview (Top 20 transcripts)</h3>
+                <div id="abundancePreview" class="result-box" style="max-height: 250px; overflow: auto; background: #f8f9fa; border: 1px solid #ddd; border-radius: 4px; padding: 10px;"></div>
+                
+                <!-- 隠しログコンソール（エラー防止用） -->
+                <pre id="analysisLog" style="display: none;"></pre>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<script src="chomvc-owl/app.js"></script>
+<script type="module" src="kallisto-web/js/app.js?v=20260813-batch13"></script>
+
+</body>
+</html>

@@ -1,0 +1,5 @@
+<IfModule mod_headers.c>
+    # 💡 マルチスレッド（SharedArrayBuffer）を許可するヘッダー
+    Header set Cross-Origin-Opener-Policy "same-origin"
+    Header set Cross-Origin-Embedder-Policy "require-corp"
+</IfModule>

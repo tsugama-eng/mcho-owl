@@ -1,0 +1,9 @@
+emcc chomvc-owl.cpp -o chomvc-owl.js \
+  -O3 \
+  -s WASM=1 \
+  -s ALLOW_MEMORY_GROWTH=1 \
+  -s INITIAL_MEMORY=3221225472 \
+  -s MAXIMUM_MEMORY=4294967296 \
+  -s EXPORTED_FUNCTIONS="['_wasm_load_index_stream', '_wasm_load_fasta_stream', '_wasm_reset_quant_counters', '_run_chomvc_wasm_chunk', '_wasm_get_final_counts_tsv', '_wasm_prepare_index_export', '_wasm_pump_index_chunk', '_wasm_get_final_vcf', '_malloc', '_free']" \
+  -s EXPORTED_RUNTIME_METHODS="['ccall', 'cwrap', 'UTF8ToString']" \
+  --js-library library.js
