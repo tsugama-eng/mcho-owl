@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self'; img-src 'self' data: blob:; style-src 'self';">
+  <title>kallisto Web</title>
+  <link rel="stylesheet" href="./css/kallisto-app.css?v=20260812-batch4">
+</head>
+<body>
+  <header class="site-header">
+    <div>
+      <h1>kallisto Web</h1>
+      <p>Local RNA-seq quantification in your browser</p>
+    </div>
+    <nav aria-label="Primary">
+      <a href="./index.html" aria-current="page">Home</a>
+      <a href="./help.html">Help</a>
+    </nav>
+  </header>
+
+  <main class="app-shell">
+    <section class="privacy-banner">
+      <div>
+        <strong>Local-only analysis.</strong>
+        <span> Reference and sequencing files are read inside your browser and are not uploaded to the web server.</span>
+      </div>
+    </section>
+
+    <section class="status-strip" aria-live="polite">
+      <div>
+        <span class="status-label">Progress</span>
+        <strong id="progressStatus">Not started</strong>
+      </div>
+      <div>
+        <span class="status-label">Local data</span>
+        <strong id="localDataStatus">No reference or reads selected</strong>
+      </div>
+      <div>
+        <span class="status-label">Runtime</span>
+        <strong id="runtimeStatus">Checking kallisto WebAssembly...</strong>
+      </div>
+    </section>
+
+    <section class="step-card">
+      <div class="step-head">
+        <h2><span class="step-number">STEP 1.</span> Select reference</h2>
+      </div>
+      <div class="mode-grid">
+        <label class="mode-option">
+          <input type="radio" name="referenceMode" value="build" checked>
+          <span>Build index from transcriptome FASTA</span>
+        </label>
+        <label class="mode-option">
+          <input type="radio" name="referenceMode" value="existing">
+          <span>Use existing kallisto index</span>
+        </label>
+      </div>
+
+      <div id="buildReferencePanel" class="reference-panel">
+        <div class="file-picker-card">
+          <label for="transcriptomeFile"><span>Transcriptome FASTA / FASTA.gz</span></label>
+          <input id="transcriptomeFile" type="file" accept=".fa,.fasta,.fna,.ffn,.fa.gz,.fasta.gz,.fna.gz,.gz,text/plain,application/gzip">
+          <p id="transcriptomeMeta" class="file-meta">No transcriptome selected.</p>
+        </div>
+      </div>
+
+      <div id="existingReferencePanel" class="reference-panel" hidden>
+        <div class="file-picker-card">
+          <label for="indexFile"><span>kallisto index (.idx)</span></label>
+          <input id="indexFile" type="file" accept=".idx,application/octet-stream">
+          <p id="indexMeta" class="file-meta">No index selected.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="indexSection" class="step-card">
+      <div class="step-head">
+        <h2><span class="step-number">STEP 2.</span> Build kallisto index</h2>
+      </div>
+      <div class="parameter-grid">
+        <label>
+          <span>k-mer size</span>
+          <input id="kmerSize" type="number" min="1" max="31" step="2" value="31">
+        </label>
+        <label>
+          <span>Threads</span>
+          <input id="indexThreads" type="number" min="1" max="8" step="1" value="1">
+        </label>
+        <label class="inline-check">
+          <input id="makeUnique" type="checkbox">
+          <span>Make repeated target names unique</span>
+        </label>
+      </div>
+      <p class="small-note">The input must be a transcriptome FASTA, not a genomic DNA FASTA.</p>
+      <pre id="indexCommandPreview" class="command-preview"></pre>
+      <div class="index-actions">
+        <button id="buildIndexButton" type="button" disabled>Build kallisto index locally</button>
+        <button id="downloadIndexButton" type="button" class="download-button" disabled>Download generated index</button>
+        <button id="cancelIndexButton" type="button" class="danger-button" disabled>Stop</button>
+      </div>
+      <div id="indexProgress" class="progress-block" hidden>
+        <strong id="indexProgressLabel">Preparing index...</strong>
+        <div class="progress-track" aria-hidden="true"><div class="progress-bar"></div></div>
+        <span id="indexElapsed" class="small-note">0 sec</span>
+      </div>
+      <pre id="indexLog" class="log-console" hidden></pre>
+    </section>
+
+    <section class="step-card">
+      <div class="step-head">
+        <h2><span class="step-number">STEP 3.</span> Select RNA-seq reads</h2>
+      </div>
+      <div class="mode-grid">
+        <label class="mode-option">
+          <input type="radio" name="readMode" value="paired" checked>
+          <span>Paired-end</span>
+        </label>
+        <label class="mode-option">
+          <input type="radio" name="readMode" value="single">
+          <span>Single-end</span>
+        </label>
+      </div>
+
+      <div id="sampleCards" class="sample-card-list"></div>
+      <div class="sample-actions">
+        <button id="addSampleButton" type="button" class="secondary-button">+ Add sample</button>
+      </div>
+      <p class="small-note">Samples run sequentially in one WebAssembly Worker. For lane-split data, choose matching R1/R2 files in the same selection order.</p>
+    </section>
+
+    <section class="step-card">
+      <div class="step-head">
+        <h2><span class="step-number">STEP 4.</span> Set quantification parameters</h2>
+      </div>
+      <div class="parameter-grid">
+        <label>
+          <span>Threads</span>
+          <input id="quantThreads" type="number" min="1" max="8" step="1" value="1" aria-describedby="quantThreadsNote">
+          <small id="quantThreadsNote" class="field-help">Increasing the thread count does not necessarily result in a substantial speedup; performance depends on the workload and system architecture.</small>
+        </label>
+        <label>
+          <span>Bootstrap samples</span>
+          <input id="bootstrapSamples" type="number" min="0" max="10000" step="1" value="0">
+        </label>
+        <label>
+          <span>Random seed</span>
+          <input id="seed" type="number" step="1" value="42">
+        </label>
+        <label>
+          <span>Library strandedness</span>
+          <select id="strandedness">
+            <option value="unstranded" selected>Unstranded</option>
+            <option value="fr">FR-stranded</option>
+            <option value="rf">RF-stranded</option>
+          </select>
+        </label>
+        <label id="fragmentLengthField" hidden>
+          <span>Average fragment length (single-end)</span>
+          <input id="fragmentLength" type="number" min="1" step="0.1" value="200">
+        </label>
+        <label id="fragmentSdField" hidden>
+          <span>Fragment length SD (single-end)</span>
+          <input id="fragmentSd" type="number" min="0.1" step="0.1" value="20">
+        </label>
+        <label id="singleOverhangField" class="inline-check" hidden>
+          <input id="singleOverhang" type="checkbox">
+          <span>Single-overhang</span>
+        </label>
+      </div>
+      <p class="small-note"><strong>Plaintext output is always enabled.</strong></p>
+      <pre id="quantCommandPreview" class="command-preview"></pre>
+    </section>
+
+    <section class="step-card">
+      <div class="step-head">
+        <h2><span class="step-number">STEP 5.</span> Run quantification</h2>
+      </div>
+      <div id="preflightMessage" class="callout-warning">Select a usable reference and RNA-seq reads.</div>
+      <div class="quant-actions">
+        <button id="runQuantButton" type="button" disabled>Run kallisto quant locally</button>
+        <button id="cancelQuantButton" type="button" class="danger-button" disabled>Stop</button>
+      </div>
+      <div id="quantProgress" class="progress-block" hidden>
+        <strong id="quantProgressLabel">Preparing quantification...</strong>
+        <div class="batch-progress-summary">
+          <span id="overallProgress">Overall progress: 0 / 1</span>
+          <span id="currentSample">Current sample: —</span>
+        </div>
+        <div class="progress-track" aria-hidden="true"><div id="batchProgressBar" class="batch-progress-bar"></div></div>
+        <div id="batchStatusList" class="batch-status-list"></div>
+        <span id="quantElapsed" class="small-note">0 sec</span>
+      </div>
+      <pre id="quantLog" class="log-console" hidden></pre>
+    </section>
+
+    <section id="resultsSection" class="step-card results-section" hidden>
+      <div class="step-head">
+        <h2><span class="step-number">STEP 6.</span> Results</h2>
+      </div>
+      <div id="summaryCards" class="summary-grid"></div>
+
+      <h3>Batch matrices</h3>
+      <div id="matrixFiles" class="result-file-grid"></div>
+
+      <h3>Sample output files</h3>
+      <div id="sampleResults" class="sample-result-list"></div>
+
+      <h3>abundance.tsv preview</h3>
+      <div id="abundancePreview"></div>
+
+      <h3>Analysis log</h3>
+      <pre id="analysisLog" class="analysis-log"></pre>
+    </section>
+  </main>
+
+  <script type="module" src="./js/app.js?v=20260813-batch13"></script>
+</body>
+</html>
