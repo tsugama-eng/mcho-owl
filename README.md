@@ -2,7 +2,7 @@
 **Mapping with Character-level Hash Orchestration On the Web (Lite)**
 
 [![WebAssembly](https://img.shields.io/badge/WebAssembly-Powered-654FF0)](https://webassembly.org)
-[![Client-Side](https://img.shields.io/badge/Execution-25%20Client--Side-brightgreen)]()
+[![Client-Side](https://img.shields.io/badge/Execution-%20Client--Side-brightgreen)]()
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
 **MCHO-OWL** is a browser-based, serverless RNA-seq quantification and variant calling workbench powered by WebAssembly. Built around **CHO-MVC**—a custom C++/Wasm k-mer mapping engine—it enables ultra-fast transcriptomics analysis and VCF generation directly in your browser without uploading sensitive sequencing data to external servers.
