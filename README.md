@@ -21,7 +21,7 @@ It also features a split-screen UI designed for side-by-side comparison with **k
 
 ---
 
-<div id="kallisto-wasm-integration">
+<div id="-kallisto-wasm-integration">
 ## 🔗 Kallisto Wasm Integration
 
 The right-hand **kallisto** panel in the UI relies on a dedicated WebAssembly worker wrapper to execute `kallisto` in the browser. 
@@ -30,6 +30,7 @@ To enable the **kallisto** engine or explore its standalone WebAssembly implemen
 * 👉 **[Kallisto-Wasm Repository (`kota200/Web-kallisto`)](https://github.com/kota200/Web-kallisto)**
 
 *(Note: The core **CHO-MVC Engine** on the left panel works independently of the kallisto worker.)*
+</div>
 
 ---
 
