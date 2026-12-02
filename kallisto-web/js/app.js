@@ -690,6 +690,7 @@ async function runQuant() {
     state.batchResults = state.batchResults.filter(Boolean);
     const matrices = matrixBuilder.toMatrices();
     state.matrixOutputs = [
+      { name: 'est_counts_matrix.tsv', blob: new Blob([matrices.counts], { type: 'text/tab-separated-values' }) },
       { name: 'tpm_matrix.tsv', blob: new Blob([matrices.tpm], { type: 'text/tab-separated-values' }) },
     ];
     matrixBuilder.release();
