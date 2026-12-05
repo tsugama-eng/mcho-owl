@@ -35,7 +35,7 @@ It also features a split-screen UI designed for side-by-side comparison with **k
 The right-hand **kallisto** panel in the UI relies on a dedicated WebAssembly worker wrapper to execute `kallisto` in the browser.
 
 To enable the **kallisto** engine or explore its standalone WebAssembly implementation, please refer to the companion repository maintained by our lab member:
-* 👉 **[Kallisto-Wasm Repository (`<student-username>/<repo-name>`)](https://github.com<student-username>/<repo-name>)** *(Please update with the actual repository URL)*
+* 👉 **[kallisto-web Repository (`kota200/kallisto-web`)](https://github.com/kota200/kallisto-web)** *(Please update with the actual repository URL)*
 
 *(Note: The core **CHO-MVC Engine** on the left panel works completely standalone out of the box without requiring the kallisto worker.)*
 
